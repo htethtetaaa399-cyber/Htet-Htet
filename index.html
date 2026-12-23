@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myanmar 2D 3D</title>
+<style>
+body{margin:0;background:#101522;color:white;font-family:sans-serif;padding:18px}
+h2{text-align:center;color:#38d98b}
+.card{background:#202b3c;padding:18px;border-radius:14px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:0;border-radius:8px;font-size:16px}
+button{background:#20b978;color:white;font-weight:bold}
+.result{text-align:center;font-size:35px;color:#42e99a;font-weight:bold}
+.item{padding:12px;border-bottom:1px solid #455064}
+.delete{background:#d94444;padding:7px;width:auto}
+</style>
+</head>
+<body>
+<h2>🇲🇲 Myanmar 2D / 3D</h2>
+
+<div class="card">
+<h3>ရလဒ် အသစ်ထည့်ရန်</h3>
+<input type="date" id="date">
+<select id="type">
+<option value="2D">2D</option>
+<option value="3D">3D</option>
+</select>
+<select id="session">
+<option>မနက်</option>
+<option>ညနေ</option>
+</select>
+<input id="number" placeholder="ဂဏန်းထည့်ပါ" inputmode="numeric" maxlength="3">
+<button onclick="save()">သိမ်းဆည်းမည်</button>
+</div>
+
+<div class="card">
+<h3>နောက်ဆုံးရလဒ်</h3>
+<div class="result" id="latest">--</div>
+<p id="latestInfo" style="text-align:center">ရလဒ် မရှိသေးပါ</p>
+</div>
+
+<div class="card">
+<h3>မှတ်တမ်းများ</h3>
+<div id="history"></div>
+</div>
+
+<script>
+let records=JSON.parse(localStorage.getItem("myanmarResults")||"[]");
+document.getElementById("date").value=
+new Date().toLocaleDateString("en-CA");
+
+function save(){
+let date=document.getElementById("date").value;
+let type=document.getElementById("type").value;
+let session=document.getElementById("session").value;
+let number=document.getElementById("number").value.trim();
+
+if(!date || !number){
+alert("အချက်အလက်များ ဖြည့်ပေးပါ");
+return;
+}
+if(!/^\d+$/.test(number) ||
+(type==="2D" && number.length!==2) ||
+(type==="3D" && number.length!==3)){
+alert("2D ဆို ၂ လုံး၊ 3D ဆို ၃ လုံး ထည့်ပါ");
+return;
+}
+if(records.some(r=>r.date===date && r.type===type && r.session===session)){
+alert("ဒီရက်နဲ့ အချိန်အတွက် ရလဒ် ရှိပြီးသားပါ");
+return;
+}
+records.unshift({date,type,session,number});
+localStorage.setItem("myanmarResults",JSON.stringify(records));
+document.getElementById("number").value="";
+show();
+alert("သိမ်းဆည်းပြီးပါပြီ");
+}
+
+function removeRecord(i){
+if(confirm("ဖျက်မှာ သေချာပါသလား?")){
+records.splice(i,1);
+localStorage.setItem("myanmarResults",JSON.stringify(records));
+show();
+}
+}
+
+function show(){
+let latest=records[0];
+document.getElementById("latest").textContent=
+latest?latest.number:"--";
+document.getElementById("latestInfo").textContent=
+latest?latest.date+" | "+latest.type+" | "+latest.session:"ရလဒ် မရှိသေးပါ";
+document.getElementById("history").innerHTML=
+records.map((r,i)=>`
+<div class="item">
+${r.date} | ${r.type} | ${r.session}
+<strong style="color:#42e99a;font-size:22px">${r.number}</strong>
+<button class="delete" onclick="removeRecord(${i})">ဖျက်ရန်</button>
+</div>`).join("");
+}
+show();
+</script>
+</body>
+</html>
